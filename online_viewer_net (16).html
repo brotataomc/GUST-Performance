@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GUST Launcher</title>
+  <link rel="stylesheet" href="https://googleapis.com" />
+  <link rel="stylesheet" href="https://cloudflare.com" />
+  <style>
+    :root {
+      --bg0: #0d0f12;
+      --bg1: #181c21;
+      --bd: #4f5963;
+      --tx: #f0f4f8;
+      --tx2: #b8c4d0;
+      --ac: #9de5ff;
+      --ac2: #70d4ff;
+      --err: #ff9595;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      background: var(--bg0);
+      color: var(--tx);
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      background: var(--bg1);
+      border: 1px solid var(--bd);
+      border-radius: 16px;
+      padding: 32px 36px;
+      width: min(420px, 90vw);
+      text-align: center;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+    }
+    .logo {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--ac);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .sub {
+      font-size: 13px;
+      color: var(--tx2);
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+    .btn {
+      width: 100%;
+      padding: 12px 18px;
+      border-radius: 10px;
+      border: none;
+      background: var(--ac);
+      color: #0b1015;
+      font: inherit;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn:hover:not(:disabled) { background: var(--ac2); }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status {
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--tx2);
+      min-height: 18px;
+    }
+    .status.err { color: var(--err); }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo"><i class="fas fa-wind"></i> GUST</div>
+    <p class="sub">Launches GUST Performance Edition inside a clean <code>about:blank</code> window.</p>
+    <button class="btn" id="launchBtn">
+      <i class="fas fa-rocket"></i> Launch GUST
+    </button>
+    <div class="status" id="status"></div>
+  </div>
+
+  <script>
+    const TARGET_URL = "https://cdn.jsdelivr.net/gh/brotataomc/GUST-Performance@main/GUST-Lite-Performance.html";
+    const launchBtn = document.getElementById("launchBtn");
+    const statusEl = document.getElementById("status");
+
+    launchBtn.addEventListener("click", async () => {
+      launchBtn.disabled = true;
+      statusEl.className = "status";
+      statusEl.textContent = "Fetching GUST bundle...";
+
+      // Open window synchronously during the user click so popup blockers allow it
+      const win = window.open("about:blank", "_blank");
+
+      try {
+        const res = await fetch(TARGET_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const html = await res.text();
+
+        if (win) {
+          win.document.open();
+          win.document.write(html);
+          win.document.close();
+          statusEl.textContent = "Launched in new window.";
+        } else {
+          // Fallback if popups are blocked: replace current page
+          document.open();
+          document.write(html);
+          document.close();
+        }
+      } catch (err) {
+        if (win) win.close();
+        statusEl.className = "status err";
+        statusEl.textContent = "Failed to load: " + err.message;
+      } finally {
+        launchBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
